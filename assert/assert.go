@@ -77,6 +77,12 @@ Like [testing.T.FailNow], [Assert] must be called from the goroutine running the
 not from other goroutines created during the test. [Check] is safe to use from any
 goroutine.
 
+# Matching wrapped error types
+
+Use [errors.As] with [Assert] to check for a type anywhere in an error chain and
+keep the matched value for further checks. Use [ErrorIs] to check for a sentinel
+error instead. See the example Assert (WrappedErrorType).
+
 # Comparisons
 
 Package [gotest.tools/v3/assert/cmp] provides
