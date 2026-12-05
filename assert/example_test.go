@@ -1,7 +1,9 @@
 package assert_test
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"regexp"
 	"testing"
 
@@ -23,4 +25,14 @@ func ExampleAssert_customComparison() {
 		}
 	}
 	assert.Assert(t, regexPattern("12345.34", `\d+.\d\d`))
+}
+
+func ExampleAssert_wrappedErrorType() {
+	err := fmt.Errorf("read config: %w", &fs.PathError{
+		Op: "open", Path: "config.yaml", Err: fs.ErrNotExist,
+	})
+	var pathErr *fs.PathError
+	assert.Assert(t, errors.As(err, &pathErr))
+	fmt.Println(pathErr.Path)
+	// Output: config.yaml
 }
