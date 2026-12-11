@@ -2,6 +2,7 @@ package fs_test
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 
 	"gotest.tools/v3/assert"
@@ -54,6 +55,22 @@ func ExampleEqual() {
 			fs.WithFile("config", "", fs.MatchAnyFileContent)))
 
 	assert.Assert(t, fs.Equal(path, expected))
+}
+
+// Check the directory structure, then compare one known file to a fixture
+// that can be refreshed with go test -update.
+func ExampleEqual_updateGolden() {
+	path := operationWhichCreatesFiles()
+	expected := fs.Expected(t,
+		fs.WithFile("one", "", fs.MatchAnyFileContent, fs.WithMode(0600)),
+		fs.WithDir("data",
+			fs.WithFile("config", "", fs.MatchAnyFileContent)),
+	)
+	assert.Assert(t, fs.Equal(path, expected))
+
+	content, err := os.ReadFile(filepath.Join(path, "one"))
+	assert.NilError(t, err)
+	golden.AssertBytes(t, content, "one.golden")
 }
 
 func operationWhichCreatesFiles() string {

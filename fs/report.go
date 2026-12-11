@@ -19,6 +19,12 @@ import (
 // will contain all the differences between the directory structure and the
 // expected structure defined by the [Manifest].
 //
+// Equal does not update fixtures, even when the test runs with -update. To
+// update the expected contents of a known file, include it with [WithFile]
+// and [MatchAnyFileContent] in the manifest, then compare its bytes separately
+// with [gotest.tools/v3/golden.AssertBytes]. Equal still checks the directory
+// structure against the manifest.
+//
 // Equal is a [cmp.Comparison] which can be used with [gotest.tools/v3/assert.Assert].
 func Equal(path string, expected Manifest) cmp.Comparison {
 	return func() cmp.Result {
