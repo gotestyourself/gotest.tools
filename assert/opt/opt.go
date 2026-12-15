@@ -13,18 +13,22 @@ import (
 
 // DurationWithThreshold returns a [gocmp.Comparer] for comparing [time.Duration]. The
 // Comparer returns true if the difference between the two Duration values is
-// within the threshold and neither value is zero.
+// within the threshold and neither value is zero. A negative threshold always
+// reports a mismatch.
 func DurationWithThreshold(threshold time.Duration) gocmp.Option {
 	return gocmp.Comparer(cmpDuration(threshold))
 }
 
 func cmpDuration(threshold time.Duration) func(x, y time.Duration) bool {
 	return func(x, y time.Duration) bool {
-		if x == 0 || y == 0 {
+		if x == 0 || y == 0 || threshold < 0 {
 			return false
 		}
-		delta := x - y
-		return delta <= threshold && delta >= -threshold
+		if x < y {
+			x, y = y, x
+		}
+		difference := uint64(x) - uint64(y)
+		return difference <= uint64(threshold)
 	}
 }
 

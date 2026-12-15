@@ -1,6 +1,7 @@
 package opt
 
 import (
+	"math"
 	"sort"
 	"testing"
 	"time"
@@ -56,6 +57,31 @@ func TestDurationWithThreshold(t *testing.T) {
 			y:         5 * time.Second,
 		},
 		{
+			name:      "delta overflows signed duration",
+			threshold: time.Nanosecond,
+			x:         math.MaxInt64,
+			y:         math.MinInt64,
+		},
+		{
+			name:      "reversed delta overflows signed duration",
+			threshold: time.Nanosecond,
+			x:         math.MinInt64,
+			y:         math.MaxInt64,
+		},
+		{
+			name:      "delta equals maximum threshold",
+			threshold: math.MaxInt64,
+			x:         -1,
+			y:         math.MaxInt64 - 1,
+			expected:  true,
+		},
+		{
+			name:      "negative threshold",
+			threshold: math.MinInt64,
+			x:         math.MaxInt64,
+			y:         -1,
+		},
+		{
 			name:      "x is 0",
 			threshold: time.Second,
 			y:         5 * time.Millisecond,
@@ -68,7 +94,7 @@ func TestDurationWithThreshold(t *testing.T) {
 	}
 	for _, testcase := range testcases {
 		t.Run(testcase.name, func(t *testing.T) {
-			actual := cmpDuration(testcase.threshold)(testcase.x, testcase.y)
+			actual := gocmp.Equal(testcase.x, testcase.y, DurationWithThreshold(testcase.threshold))
 			assert.Equal(t, actual, testcase.expected)
 		})
 	}
