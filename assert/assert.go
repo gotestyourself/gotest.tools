@@ -51,11 +51,11 @@ message is omitted from these examples for brevity.
 
 	assert.DeepEqual(t, result, myStruct{Name: "title"})
 	// assertion failed: ... (diff of the two structs)
-	assert.Assert(t, is.Len(items, 3))
+	assert.Assert(t, cmp.Len(items, 3))
 	// assertion failed: expected [] (length 0) to have length 3
 	assert.Assert(t, len(sequence) != 0) // use Assert for NotEmpty
 	// assertion failed: len(sequence) is 0
-	assert.Assert(t, is.Contains(mapping, "key"))
+	assert.Assert(t, cmp.Contains(mapping, "key"))
 	// assertion failed: map[other:1] does not contain key
 
 	// pointers and interface
